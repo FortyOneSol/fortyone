@@ -1,0 +1,16 @@
+# copy to .dev.vars for local dev (wrangler dev reads it). .dev.vars is git-ignored.
+# Generate each secret with:  openssl rand -hex 32
+TICKET_SECRET=replace-with-a-long-random-string
+STATS_TOKEN=replace-with-a-long-random-string-at-least-24-chars
+ADMIN_TOKEN=replace-with-a-long-random-string-at-least-24-chars
+
+# Production only: the worker reads balances through Helius (free plan works).
+# Put it in as a Worker secret:  npx wrangler secret put HELIUS_KEY
+# Or point at any Solana JSON-RPC instead:
+# RPC_URL=https://your-rpc.example
+# HELIUS_KEY=replace-with-your-own-key
+
+# Local dev only: allow the local test pages to talk to the worker.
+ORIGINS=http://localhost:*
+# Local dev only: enables test-only /dev/* routes. NEVER set in production.
+# DEV_MODE=1

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>$41 casino lobby — prototype</title>
+<meta name="description" content="walk into the $41 casino. arcade cabinets, 41 slots, a blackjack table, a vip tournament room, and the sunglasses guy. prototype. points only. no real-money games." />
+<meta name="theme-color" content="#14081f" />
+<meta property="og:title" content="$41 casino lobby — prototype" />
+<meta property="og:description" content="why 41? nobody knows. that's the point. 😎" />
+<link rel="icon" href="/lobby/logo-128.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Space+Grotesk:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="/lobby/assets/index-41c4.js"></script>
+  <link rel="stylesheet" crossorigin href="/lobby/assets/index-41c4.css">
+</head>
+<body>
+<canvas id="scene" aria-label="3D $41 casino lobby"></canvas>
+
+<header class="hud-top">
+  <div class="brand">
+    <img src="/lobby/logo-128.png" alt="$41 logo" width="44" height="44" />
+    <div>
+      <div class="brand-t">$41 lobby</div>
+      <div class="brand-s" id="zone">plaza</div>
+    </div>
+  </div>
+  <div class="pts" aria-live="polite"><span class="lbl un" id="hudName" hidden></span><span class="lbl">points</span><span id="points">0</span></div>
+  <a class="back" href="https://fortyone.space.fast/">← back to fortyone.space.fast</a>
+</header>
+
+<nav class="tp" aria-label="quick travel">
+  <button data-tp="plaza">plaza</button>
+  <button data-tp="lobby">arcade</button>
+  <button data-tp="vip">vip</button>
+</nav>
+
+<div class="hint" id="hint">wasd / arrows to walk · drag to look · shift to run · e to play · v camera</div>
+<div class="hudbtns"><button id="camBtn">🎥 3rd person (v)</button><button id="charBtn">change character</button><button id="resetBtn">reset</button></div>
+<div class="ghud" id="ghud" hidden></div>
+<div class="disclaimer">prototype. points only. no real-money games.</div>
+
+<button class="prompt" id="prompt" hidden></button>
+<button class="act" id="act" aria-label="play">play</button>
+
+<div class="joy" id="joy" aria-hidden="true"><div class="knob" id="knob"></div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="overlay" id="panelWrap" hidden>
+  <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <button class="x" id="panelClose" aria-label="close">×</button>
+    <div id="panelBody"></div>
+  </section>
+</div>
+
+<div class="overlay start" id="start">
+  <section class="panel start-card">
+    <img src="/lobby/logo-256.webp" alt="" width="120" height="120" />
+    <h1>the 41 casino</h1>
+    <p class="sub">a tiny 3D world for $41. walk in, spin the 41 slots, play blackjack, peek at the vip room.</p>
+    <p class="mono">why 41? nobody knows. that's the point. 😎</p>
+    <p class="wb" id="wb"></p>
+    <div class="pickh">pick your character &amp; name</div>
+    <div class="chars" id="chars"></div>
+    <button class="btn big" id="enter">walk in</button>
+    <p class="fine">saved on this device only. points only. no real-money games. no wallet.</p>
+  </section>
+</div>
+
+<script type="module" src="/lobby/mp.js"></script>
+<script src="/lobby/mobile-menu.js" defer></script>
+</body>
+</html>

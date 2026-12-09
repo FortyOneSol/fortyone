@@ -1,0 +1,25 @@
+{
+  "name": "fortyone-lobby-worker",
+  "version": "1.0.0",
+  "description": "FortyOne lobby server: Cloudflare Worker + Durable Objects (free plan)",
+  "main": "index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "echo \"see README: tests run against wrangler dev\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "^4.172.1",
+    "ws": "^8.23.1"
+  },
+  "allowScripts": {
+    "workerd@1.20261207.1": true,
+    "esbuild@0.28.2": true,
+    "sharp@0.35.5": true
+  },
+  "private": true
+}

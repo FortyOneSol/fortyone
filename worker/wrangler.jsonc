@@ -1,0 +1,30 @@
+{
+  // FortyOne live lobby. Cloudflare Workers FREE plan only (SQLite-backed Durable Objects are free-tier eligible).
+  "name": "fortyone-lobby",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [
+      { "name": "SHARD", "class_name": "Shard" },
+      { "name": "HUB", "class_name": "Hub" },
+      { "name": "STATS", "class_name": "Stats" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Shard", "Hub", "Stats"] }],
+  "vars": {
+    "SHARD_CAP": "25",
+    "MAX_SHARDS": "8",
+    "DAILY_ASSIGNS": "3000",
+    "DAILY_MSGS": "1500000",
+    "IDLE_MS": "300000",
+    "FLUSH_MS": "60000",
+    "CONTEST_NEED": "5",
+    "MIN_HOLD": "1",
+    "RECHECK_MS": "21600000",
+    // comma-separated list of site origins allowed to call the worker. Set this to YOUR site if you fork.
+    "ORIGINS": "https://fortyone.space.fast"
+  }
+  // Secrets are never in this file. Set them with: npx wrangler secret put NAME
+  //   TICKET_SECRET, STATS_TOKEN, ADMIN_TOKEN, HELIUS_KEY   (see .dev.vars.example)
+}

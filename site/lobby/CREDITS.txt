@@ -1,0 +1,17 @@
+$41 casino lobby, asset credits
+
+Blackjack table: "Blackjack Table" by Polyfork, https://polyfork.dev/asset/blackjack-table-6794fe
+  License: free for commercial use with no attribution required (Polyfork license); mesh files also CC BY 4.0. Credited anyway. The model's own "pays 3 to 2" lettering was recolored out and redrawn upright in code.
+Slot machine: "Classic Reel Slot Machine" by Polyfork, https://polyfork.dev/asset/classic-reel-slot-machine-8e790e (same license). Reel symbols, sign and lights added in code.
+Dealer and player characters: Quaternius "Ultimate Modular Men" and "Ultimate Modular Women" packs, CC0 1.0 (public domain)
+  https://quaternius.com/packs/ultimatemodularcharacters.html , https://quaternius.com/packs/ultimatemodularwomen.html
+  Files taken from GLB redistributions: github.com/rakannaufal/Virtual-office and github.com/LuanDucate/Ducz.CharacterCreator (public/models)
+Carpet, wallpaper, wood paneling, ceiling and desk textures, chairs, monitors (generic silver-aluminum look, no brand marks), keyboards, mice, plants, chandeliers and sconces: generated in code (canvas textures and simple geometry), no outside assets.
+Trading floor charts: free TradingView embedded chart widgets (https://www.tradingview.com) and Coinbase public market-data candles (api.exchange.coinbase.com, no key). GOLD on the in-room screens tracks PAXG (a gold-backed token) as a stand-in; the seated chart uses spot gold (XAUUSD). Watch only. Nothing here trades. Not financial advice.
+three.js GLTFLoader, BufferGeometryUtils and meshopt decoder: MIT (three.js r170, meshoptimizer)
+All models were re-compressed (meshopt, quantized, unused animations removed).
+
+v21 additions
+Sound: every sound effect and the lounge / trading-room ambience is synthesized live in the browser with the WebAudio API (lobby/audio.js). No audio files, samples or third-party audio are used or downloaded, so there is nothing to license. Audio starts only after the first tap, click or key press.
+Arcade cabinets, stairs, brass rails, stanchions, pit carpet, posters, VIP lounge, name tag and picker preview: generated in code (canvas textures and simple geometry), no outside assets.
+Character thumbnails (lobby/thumbs/*.webp) are renders of the Quaternius CC0 character models listed above.
