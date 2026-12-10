@@ -12,7 +12,7 @@ const IDK = "f41mp.id", SEND_MS = 250, PING_MS = 45000, IDLE_MS = 290000, HIDDEN
 const TINT = { none: null, purple: "#7a2cff", pink: "#ff3ea5", lime: "#b6ff00" };
 const $ = id => document.getElementById(id);
 
-const mp = window.__mp = { on: false, n: 0, bal: null, state: "idle", others: null, wallet: null, call, sync, track, walletConnect };
+const mp = window.__mp = { on: false, n: 0, bal: null, state: "idle", others: null, wallet: null, call, sync, track, walletConnect, chatOpen: false, muted: new Set() };
 
 // anonymous visitor counting: a random id in localStorage, one ping per event per day. no names, no personal data.
 function track(e) {
@@ -46,7 +46,7 @@ function solo(why) {
   const was = mp.on; mp.on = false; window.__lb = null; dispatchEvent(new Event("f41lb")); mp.state = "solo"; mp.n = 0;
   try { ws && ws.close(); } catch {} ws = null;
   for (const [, w] of waits) w.rej(new Error("offline")); waits.clear();
-  clearOthers(); clearInterval(ctT); const ce = $("mpContest"); ce && ce.remove();
+  clearOthers(); clearInterval(ctT); const ce = $("mpContest"); ce && ce.remove(); chatLog = []; paintChat();
   badge(why === "idle" ? "solo · move to rejoin the live lobby" : why === "full" ? "solo · live lobbies are full" : why === "daily-limit" ? "solo · live lobby resting till tomorrow" : "solo mode", "solo");
   if (was) toast(why === "idle" ? "you went idle, playing solo. move to rejoin." : "live lobby unavailable. playing solo, points stay on this device.");
   if (why === "idle" || why === "hidden" || why === "off") return;
@@ -86,7 +86,7 @@ function onMsg(m, a, ex) {
       window.__L && window.__L.setPts(m.bal);
       for (const p of m.players) addOther(p);
       last = null; prof = ""; sendProfile(true); showOnline();
-      toast("live lobby " + m.n + ". points are saved on the server now. 😎"); m.contest && renderContest(m.contest); m.lb && setLb(m.lb); break;
+      toast("live lobby " + m.n + ". points are saved on the server now. 😎"); m.contest && renderContest(m.contest); m.lb && setLb(m.lb); if (Array.isArray(m.chat)) { chatLog = []; for (const c of m.chat) pushChat(c, true); paintChat(); } ensureChat(); break;
     case "contest": renderContest(m.c); break;
     case "lb": setLb(m.lb); break;
     case "full": ws = null; mp.state = "idle"; if (ex.length < 3) connect([...ex, a.n]); else solo("full"); break;
@@ -97,6 +97,9 @@ function onMsg(m, a, ex) {
     case "r": { if (typeof m.bal === "number") mp.bal = m.bal; const w = waits.get(m.q); if (w) { waits.delete(m.q); clearTimeout(w.t); m.err ? w.rej(new Error(m.err)) : w.res(m); } break; }
     case "solo": solo(m.why); break;
     case "bye": solo(m.why === "idle" ? "idle" : m.why === "replaced" ? "off" : "down"); break;
+    case "c": pushChat(m.m); break;
+    case "cerr": toast(m.err === "slow" ? "slow down a sec" : m.err === "links" ? "no links in chat" : m.err === "wallet" ? "no wallet addresses in chat" : m.err === "words" ? "keep it clean" : m.err === "long" ? "message too long" : "couldn't send"); break;
+    case "reported": toast("reported. thanks."); break;
   }
 }
 
@@ -274,18 +277,17 @@ function sendProfile(force) {
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), bufs = {};
 const getBuf = ch => bufs[ch] || (bufs[ch] = fetch("/lobby/models/char-" + ch + ".glb").then(r => r.arrayBuffer()));
 function tag(name) {
-  const c = document.createElement("canvas"); c.width = 512; c.height = 128; const x = c.getContext("2d");
-  x.font = '700 56px "Space Mono","Courier New",monospace'; x.textAlign = "center"; x.textBaseline = "middle";
-  const w = Math.min(480, x.measureText(name).width + 56); x.fillStyle = "rgba(20,8,31,.82)"; x.beginPath(); x.roundRect(256 - w / 2, 22, w, 84, 42); x.fill();
-  x.lineWidth = 5; x.strokeStyle = "#27e1ff"; x.stroke(); x.fillStyle = "#fff7e6"; x.fillText(name, 256, 66);
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-  const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); s.scale.set(1.5, .375, 1); s.renderOrder = 30; return s;
+  // smaller, lighter name tag: high-res canvas, medium weight, subtle pill (fades out with distance in compound.js)
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const x = c.getContext("2d");
+  x.font='500 72px "Space Grotesk","Helvetica Neue",Arial,sans-serif';x.textAlign="center";x.textBaseline="middle";const w=Math.min(980,x.measureText(name).width+76);x.fillStyle="rgba(14,8,22,.52)";x.beginPath();x.roundRect(512-w/2,58,w,140,70);x.fill();x.lineWidth=3;x.strokeStyle="rgba(39,225,255,.55)";x.stroke();x.fillStyle="rgba(255,247,230,.96)";x.fillText(name,512,130,w-56);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+  const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, opacity: .88 })); s.scale.set(.7, .175, 1); s.renderOrder = 30; return s;
 }
 function addOther(p) {
   const [id, name, ch, tn, x, z, yaw, an] = p, scene = window.__L.v;
   removeOther(id);
   const o = { id, name, ch, tn, x, z, yaw, tx: x, tz: z, tyaw: yaw, an, g: new T.Group(), model: null, mix: null, acts: {}, cur: null };
-  o.tagS = tag(name); o.tagS.position.y = 2.28; o.g.add(o.tagS); o.g.position.set(x, 0, z); scene.add(o.g); mp.others.set(id, o);
+  o.tagS = tag(name); o.tagS.position.y = 2.08; o.g.add(o.tagS); o.g.position.set(x, 0, z); scene.add(o.g); mp.others.set(id, o);
   getBuf(ch).then(buf => new Promise((res, rej) => loader.parse(buf.slice(0), "/lobby/models/", res, rej))).then(gl => {
     if (mp.others.get(id) !== o) return;
     const m = gl.scene; let big = null, bc = 0;
@@ -340,6 +342,87 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) { hiddenAt = performance.now(); setTimeout(() => { if (document.hidden && performance.now() - hiddenAt >= HIDDEN_MS - 50 && mp.on) solo("hidden"); }, HIDDEN_MS); }
   else if (!mp.on && mp.state !== "connecting" && $("start") && $("start").hidden) { tries = 0; connect(); }
 });
+
+// ---------------------------------------------------------------- text chat (over the multiplayer websocket)
+let chatLog = [];
+const chatEsc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function ensureChat() {
+  if ($("mpChat")) return;
+  const st = document.createElement("style");
+  st.id = "mpChatCss";
+  st.textContent = "#mpChatBtn{position:fixed;right:12px;bottom:calc(48px + env(safe-area-inset-bottom));z-index:33;font:700 13px/1 'Space Mono',monospace;padding:10px 14px;border-radius:999px;border:2px solid #14081f;background:linear-gradient(#ffe97a,#ffd93b);color:#14081f;cursor:pointer;box-shadow:3px 3px 0 #ff3ea5}"
+    + "#mpChat{position:fixed;right:12px;bottom:calc(94px + env(safe-area-inset-bottom));z-index:34;width:min(340px,calc(100vw - 24px));height:min(360px,46vh);display:none;flex-direction:column;background:rgba(20,8,31,.94);color:#fff7e6;border:1px solid #f6d36b;border-radius:14px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.5)}"
+    + "#mpChat.on{display:flex}"
+    + "#mpChat .hd{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(246,211,107,.35);font:700 12px/1 'Space Mono',monospace}"
+    + "#mpChat .hd button{background:transparent;border:0;color:#fff7e6;font-size:18px;cursor:pointer;line-height:1}"
+    + "#mpChat .log{flex:1;overflow:auto;padding:8px 10px;font:400 12.5px/1.4 'Space Grotesk',sans-serif}"
+    + "#mpChat .row{margin:0 0 7px}"
+    + "#mpChat .nm{color:#b6ff00;font-weight:700;margin-right:6px;cursor:pointer}"
+    + "#mpChat .tx{color:#fff7e6;word-break:break-word}"
+    + "#mpChat .sys{color:#cbbfd8;font-style:italic}"
+    + "#mpChat .bar{display:flex;gap:6px;padding:8px;border-top:1px solid rgba(246,211,107,.25)}"
+    + "#mpChat .bar input{flex:1;min-width:0;font:400 13px 'Space Mono',monospace;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,247,230,.3);background:#2a1640;color:#fff7e6}"
+    + "#mpChat .bar button{font:700 12px 'Space Mono',monospace;padding:8px 10px;border-radius:10px;border:1px solid #b6ff00;background:#1a0f2e;color:#b6ff00;cursor:pointer}"
+    + "#mpChat .menu{position:absolute;z-index:2;background:#2a1640;border:1px solid #f6d36b;border-radius:10px;padding:4px;font:600 12px 'Space Mono',monospace}"
+    + "#mpChat .menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff7e6;padding:6px 10px;cursor:pointer;border-radius:6px}"
+    + "#mpChat .menu button:hover{background:rgba(182,255,0,.15)}"
+    + "body.ingame #mpChatBtn,body.ingame #mpChat,body:has(#start:not([hidden])) #mpChatBtn,body:has(#start:not([hidden])) #mpChat{display:none!important}"
+    + "@media (min-width:641px) and (min-height:501px){body.touch #mpChatBtn{bottom:calc(18px + env(safe-area-inset-bottom))}body.touch #mpChat{bottom:calc(64px + env(safe-area-inset-bottom))}}"
+    + "@media (max-width:640px),(orientation:landscape) and (max-height:500px){"
+    + "#mpChatBtn{right:12px;bottom:calc(210px + env(safe-area-inset-bottom))}"
+    + "#mpChat{right:12px;left:12px;width:auto;bottom:calc(256px + env(safe-area-inset-bottom));height:min(42vh,320px)}}";
+  document.head.appendChild(st);
+  const btn = document.createElement("button"); btn.id = "mpChatBtn"; btn.type = "button"; btn.textContent = "chat"; btn.setAttribute("aria-label", "open chat");
+  const box = document.createElement("div"); box.id = "mpChat"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "lobby chat");
+  box.innerHTML = '<div class="hd"><span>lobby chat</span><button type="button" id="mpChatX" aria-label="close">×</button></div><div class="log" id="mpChatLog"></div><div class="bar"><input id="mpChatIn" maxlength="200" autocomplete="off" spellcheck="true" placeholder="say something… (no links)"><button type="button" id="mpChatSend">send</button></div>';
+  document.body.append(btn, box);
+  const setOpen = v => { mp.chatOpen = !!v; box.classList.toggle("on", mp.chatOpen); btn.setAttribute("aria-expanded", String(mp.chatOpen)); if (mp.chatOpen) { paintChat(); setTimeout(() => $("mpChatIn").focus(), 30); } };
+  btn.onclick = () => setOpen(!mp.chatOpen);
+  $("mpChatX").onclick = () => setOpen(false);
+  const send = () => {
+    const inp = $("mpChatIn"); if (!inp || !mp.on || !ws || ws.readyState !== 1) return;
+    const txt = inp.value; inp.value = "";
+    ws.send(JSON.stringify({ t: "c", txt })); lastAct = performance.now();
+  };
+  $("mpChatSend").onclick = send;
+  $("mpChatIn").addEventListener("keydown", e => {
+    e.stopPropagation();
+    if (e.key === "Enter") { e.preventDefault(); send(); }
+    if (e.key === "Escape") { e.preventDefault(); setOpen(false); }
+  });
+  ["keyup","keypress"].forEach(ev => $("mpChatIn").addEventListener(ev, e => e.stopPropagation()));
+  $("mpChatLog").addEventListener("click", e => {
+    const nm = e.target.closest && e.target.closest(".nm"); if (!nm) return;
+    const id = +nm.dataset.id, name = nm.dataset.name || "";
+    const old = $("mpChatMenu"); old && old.remove();
+    const mnu = document.createElement("div"); mnu.id = "mpChatMenu"; mnu.className = "menu";
+    mnu.style.left = Math.min(e.offsetX, 200) + "px"; mnu.style.top = (nm.offsetTop + 18) + "px";
+    const muted = mp.muted.has(id);
+    mnu.innerHTML = '<button type="button" data-a="mute">' + (muted ? "unmute " : "mute ") + chatEsc(name) + '</button><button type="button" data-a="report">report ' + chatEsc(name) + '</button>';
+    $("mpChatLog").appendChild(mnu);
+    mnu.onclick = ev => {
+      const a = ev.target.dataset.a; if (!a) return;
+      if (a === "mute") { if (muted) mp.muted.delete(id); else mp.muted.add(id); paintChat(); toast(muted ? "unmuted " + name : "muted " + name); }
+      if (a === "report" && ws && ws.readyState === 1) ws.send(JSON.stringify({ t: "report", id, why: "chat" }));
+      mnu.remove();
+    };
+    setTimeout(() => addEventListener("pointerdown", function h(ev) { if (!mnu.contains(ev.target)) { mnu.remove(); removeEventListener("pointerdown", h, true); } }, true), 0);
+  });
+}
+function pushChat(m, quiet) {
+  if (!m || typeof m.txt !== "string") return;
+  chatLog.push(m); if (chatLog.length > 80) chatLog = chatLog.slice(-80);
+  if (!quiet) { ensureChat(); paintChat(); }
+}
+function paintChat() {
+  const log = $("mpChatLog"); if (!log) return;
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.innerHTML = chatLog.filter(m => !mp.muted.has(m.id)).map(m =>
+    '<div class="row"><span class="nm" data-id="' + (m.id|0) + '" data-name="' + chatEsc(m.name || "") + '">' + chatEsc(m.name || "?") + '</span><span class="tx">' + chatEsc(m.txt) + '</span></div>'
+  ).join("") || '<div class="sys">no messages yet. say gm.</div>';
+  if (atBottom) log.scrollTop = log.scrollHeight;
+}
+ensureChat();
 
 // start once the lobby is ready and the player has walked in
 (function wait() {

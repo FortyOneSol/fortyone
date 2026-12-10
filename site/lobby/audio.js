@@ -1,4 +1,4 @@
-// 41 casino audio: 100% WebAudio-synthesized (no audio files, no samples, no third-party audio). Starts on first user gesture.
+// 41 compound audio: 100% WebAudio-synthesized (no audio files, no samples, no third-party audio). Starts on first user gesture.
 const KEY="f41lobby.snd";
 export function initAudio({frameFns,pl,getPts}){
   let an=null,ac=null,master,mus,sfx,rev,revG,musBus,lounge,office,ready=false,loopT=null,nextT=0,step=0,spinN=null;

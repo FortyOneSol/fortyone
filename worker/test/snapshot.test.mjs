@@ -2,7 +2,7 @@
 // Run against: wrangler dev --port 8790 --var DEV_MODE:1 --var RPC_URL:http://127.0.0.1:8897 --var FLUSH_MS:1000 --var CONTEST_MS:20000 --var RECHECK_MS:99999999 --persist-to /tmp/f41-sn
 import WebSocket from "ws"; import fs from "fs"; import http from "http"; import crypto from "crypto";
 const BASE = process.argv[2] || "http://127.0.0.1:8790", ORIGIN = "http://localhost:8851", MINT = "ACj2VomXdK19K2HDFZWAUhmqpSCT8u9bBrdG1eHTpump";
-const ADMIN = process.env.ADMIN_TOKEN;
+const ADMIN = fs.readFileSync(new URL("../../secrets/admin-token.txt", import.meta.url), "utf8").trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0;
 const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + m); };
 const post = async (p, b) => (await fetch(BASE + p, { method: "POST", headers: { "content-type": "application/json", Origin: ORIGIN }, body: JSON.stringify(b) })).json();

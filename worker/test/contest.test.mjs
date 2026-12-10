@@ -2,7 +2,7 @@
 // Run against: wrangler dev --port 8788 --var DEV_MODE:1 --var CONTEST_MS:12000 --var DAILY_MSGS:300 --var FLUSH_MS:1000 --persist-to /tmp/f41-ct
 import WebSocket from "ws"; import fs from "fs";
 const BASE = process.argv[2] || "http://127.0.0.1:8788", ORIGIN = "http://localhost:8851";
-const TOKEN = process.env.STATS_TOKEN;
+const TOKEN = fs.readFileSync(new URL("../../secrets/stats-token.txt", import.meta.url), "utf8").trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0;
 const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + m); };
 const post = (p, b) => fetch(BASE + p, { method: "POST", headers: { "content-type": "application/json", Origin: ORIGIN }, body: JSON.stringify(b) });

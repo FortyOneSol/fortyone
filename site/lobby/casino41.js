@@ -1,4 +1,4 @@
-// 41 casino games + characters. assets: see /lobby/CREDITS.txt
+// 41 compound games + characters. assets: see /lobby/CREDITS.txt
 import * as T from "/lobby/vendor/three.module.min.js";
 import { GLTFLoader } from "/lobby/vendor/GLTFLoader.js";
 import { MeshoptDecoder } from "/lobby/vendor/meshopt_decoder.module.js";
@@ -193,9 +193,9 @@ export async function init(L){
   function tintAvatar(){const m=avatar&&avatar.userData.tm;if(!m)return;const t=TINTS.find(t=>t[0]===st.tint);t&&t[1]?m.color.set(t[1]):m.color.copy(m.userData.c0)}
   function play(n){const a=acts[n];if(!a||cur===a)return;a.reset().fadeIn(.2).play();cur&&cur.fadeOut(.2);cur=a}
   const fwd=new T.Vector3(),head=new T.Vector3();
-  function thirdPerson(dt){if(!avatar)return;const gy=window.__gy?window.__gy(pl.x,pl.z):0;avatar.position.set(pl.x,gy,pl.z);avatar.rotation.y=pl.yaw+Math.PI;const sp=Math.hypot(pl.x-prevP.x,pl.z-prevP.z)/Math.max(dt,1e-3);prevP.set(pl.x,0,pl.z);play(sp>7.5?"Run":sp>.6?"Walk":"Idle");
-    if(st.cam!=="third"){avatar.visible=!1;return}avatar.visible=!0;fwd.set(-Math.sin(pl.yaw),0,-Math.cos(pl.yaw));head.set(pl.x,1.7+gy,pl.z);const d0=3.2;let d=d0;for(let s=.5;s<=d0;s+=.25){const px=head.x-fwd.x*s,pz=head.z-fwd.z*s;if(L.R.some(r=>px>r.x0-.35&&px<r.x1+.35&&pz>r.z0-.35&&pz<r.z1+.35)){d=Math.max(.6,s-.5);break}}avatar.visible=d>1.1;const q=d/d0;
-    cam.position.copy(head).addScaledVector(fwd,-d);cam.position.y=1.7+gy+(.9-pl.pitch*1.6)*q;cam.lookAt(head.x+fwd.x*2,1.45+gy+pl.pitch*1.6,head.z+fwd.z*2)}
+  const TPC=matchMedia("(pointer:coarse)").matches||"ontouchstart"in window;function thirdPerson(dt){if(!avatar)return;const gy=window.__gy?window.__gy(pl.x,pl.z):0;avatar.position.set(pl.x,gy,pl.z);avatar.rotation.y=pl.yaw+Math.PI;const sp=Math.hypot(pl.x-prevP.x,pl.z-prevP.z)/Math.max(dt,1e-3);prevP.set(pl.x,0,pl.z);play(sp>7.5?"Run":sp>.6?"Walk":"Idle");
+    if(st.cam!=="third"){avatar.visible=!1;return}avatar.visible=!0;const hy=(TPC&&pl.vy!==void 0)?pl.vy:pl.yaw,hp=(TPC&&pl.vp!==void 0)?pl.vp:pl.pitch;fwd.set(-Math.sin(hy),0,-Math.cos(hy));head.set(pl.x,1.7+gy,pl.z);const d0=3.2;let d=d0;for(let s=.5;s<=d0;s+=.25){const px=head.x-fwd.x*s,pz=head.z-fwd.z*s;if(L.R.some(r=>px>r.x0-.35&&px<r.x1+.35&&pz>r.z0-.35&&pz<r.z1+.35)){d=Math.max(.6,s-.5);break}}avatar.visible=d>1.1;const q=d/d0;
+    cam.position.copy(head).addScaledVector(fwd,-d);cam.position.y=1.7+gy+(.9-hp*1.6)*q;cam.lookAt(head.x+fwd.x*2,1.45+gy+hp*1.6,head.z+fwd.z*2)}
   const camBtn=$("camBtn");const camLbl=()=>camBtn&&(camBtn.textContent=st.cam==="third"?"👁 1st person (v)":"🎥 3rd person (v)");
   function toggleCam(){st.cam=st.cam==="third"?"first":"third";saveS(st);camLbl();if(st.cam==="third")setChar();else if(avatar)avatar.visible=!1}
   camBtn&&(camBtn.onclick=e=>{toggleCam();e.currentTarget.blur()});camLbl();
@@ -217,11 +217,11 @@ export async function init(L){
     const base=raw.replace(/(.)\1+/g,"$1");if(RES.includes(raw)||RES.includes(base)||RES.includes(n1)||RES.includes(n2)||RESS.some(w=>n1.includes(w)||n2.includes(w)||raw.includes(w)))return"that name is reserved. try another.";return""}
   window.__nameErr=nameErr;
   // ---- floating name tag + HUD chip
-  const tagC=document.createElement("canvas");tagC.width=512;tagC.height=128;const tagT=new T.CanvasTexture(tagC);tagT.colorSpace=T.SRGBColorSpace;tagT.anisotropy=4;
-  const tag=new T.Sprite(new T.SpriteMaterial({map:tagT,transparent:!0,depthWrite:!1,fog:!1}));tag.scale.set(1.5,.375,1);tag.renderOrder=30;tag.visible=!1;scene.add(tag);
+  const tagC=document.createElement("canvas");tagC.width=1024;tagC.height=256;const tagT=new T.CanvasTexture(tagC);tagT.colorSpace=T.SRGBColorSpace;tagT.anisotropy=4;
+  const tag=new T.Sprite(new T.SpriteMaterial({map:tagT,transparent:!0,depthWrite:!1,fog:!1,opacity:.9}));tag.scale.set(.7,.175,1);tag.renderOrder=30;tag.visible=!1;scene.add(tag);
   function setName(n){st.name=n||"";const hn=$("hudName");if(hn){hn.textContent=st.name;hn.hidden=!st.name}
-    const x=tagC.getContext("2d");x.clearRect(0,0,512,128);if(st.name){x.font='700 56px "Space Mono","Courier New",monospace';x.textAlign="center";x.textBaseline="middle";const w=Math.min(480,x.measureText(st.name).width+56);x.fillStyle="rgba(20,8,31,.82)";x.beginPath();x.roundRect(256-w/2,22,w,84,42);x.fill();x.lineWidth=5;x.strokeStyle="#f6d36b";x.stroke();x.fillStyle="#fff7e6";x.fillText(st.name,256,66,w-40)}tagT.needsUpdate=!0}
-  frameFns.push(()=>{const v=!!(st.name&&avatar&&avatar.visible&&st.cam==="third"&&!game);tag.visible=v;v&&tag.position.set(avatar.position.x,avatar.position.y+2.28,avatar.position.z)});
+    const x=tagC.getContext("2d");x.clearRect(0,0,1024,256);if(st.name){x.font='500 72px "Space Grotesk","Helvetica Neue",Arial,sans-serif';x.textAlign="center";x.textBaseline="middle";const w=Math.min(980,x.measureText(st.name).width+76);x.fillStyle="rgba(14,8,22,.52)";x.beginPath();x.roundRect(512-w/2,58,w,140,70);x.fill();x.lineWidth=3;x.strokeStyle="rgba(246,211,107,.6)";x.stroke();x.fillStyle="rgba(255,247,230,.96)";x.fillText(st.name,512,130,w-56)}tagT.needsUpdate=!0}
+  frameFns.push(()=>{const v=!!(st.name&&avatar&&avatar.visible&&st.cam==="third"&&!game);tag.visible=v;v&&tag.position.set(avatar.position.x,avatar.position.y+2.08,avatar.position.z)});
   setName(st.name);
   // ---- picker: thumbnails + live 3D preview
   const pv={r:null,sc:null,cam:null,cache:{},cur:null,key:null,rot:0,clk:new T.Clock(),pad:null};
@@ -250,6 +250,6 @@ export async function init(L){
   $("charBtn")&&($("charBtn").onclick=e=>{e.currentTarget.blur();start.hidden=!1;{const u=$("unIn");u&&(u.value=st.name||"");const x=$("unErr");x&&(x.textContent="")}pvShow(st.char);window.__gameOn=!0;$("enter").textContent="back in"});
   $("resetBtn")&&($("resetBtn").onclick=e=>{e.currentTarget.blur();if(!confirm("reset your character, camera and points on this device?"))return;try{localStorage.removeItem(KEY)}catch(x){}Object.assign(st,{char:"male-casual",tint:"none",cam:"first",pts:0,name:""});setName("");L.setPts(0);lastPts=0;avatar&&(avatar.visible=!1);camLbl();updSel();{const u=$("unIn");u&&(u.value="")}start.hidden=!1;window.__gameOn=!0;$("enter").textContent="walk in";pvShow(st.char);toast("reset. fresh start. 😎")});
   import("/lobby/audio.js").then(m=>m.initAudio({frameFns,pl,getPts:L.getPts})).catch(e=>console.error("audio",e));
-  import("/lobby/room.js").then(m=>m.init({T,L,scene,pl,X,P,tex,txt,frameFns,enterGame,leaveGame,leaveHooks,hud,cam,toast,ke})).catch(e=>console.error("room",e));
+  import("/lobby/room.js").then(m=>m.init({T,L,scene,pl,X,P,tex,txt,frameFns,enterGame,leaveGame,leaveHooks,hud,cam,toast,ke,dealerKit:{src:dealer,skClone,DSC,clip,dl}})).catch(e=>console.error("room",e));
   window.__g41={openBJ,openSlots,st,setChar,toggleCam,FY};
 }

@@ -1,4 +1,4 @@
-// 41 casino: arcade floor (cabinets, roped coin plinth) + VIP lounge. procedural geometry only, no external assets. see /lobby/CREDITS.txt
+// 41 compound: arcade floor (cabinets, roped coin plinth) + VIP lounge. procedural geometry only, no external assets. see /lobby/CREDITS.txt
 import {mergeGeometries} from "/lobby/vendor/BufferGeometryUtils.js";
 const PI=Math.PI;
 export function init(C,K){
@@ -253,7 +253,7 @@ export function init(C,K){
    P(-2.55,2.55,PZ-2.55,PZ+2.55)}
 
   // ================= blackjack pit carpet + plants =================
-  {const cP=carpetT("#3a0c1c","#d9b24a","#27e1ff");plane(21,17.5,new T.MeshBasicMaterial({map:cP,color:0xc8b0b8}),0,.02,-28.6,0,-PI/2,scene,8.75,7.3);
+  {const cP=carpetT("#2d3d3a","#c9a24a","#27e1ff");plane(21,17.5,new T.MeshBasicMaterial({map:cP,color:0xdcdcdc}),0,.02,-28.6,0,-PI/2,scene,8.75,7.3);
    const pb=[];[[0,-19.8,21.2,.14],[0,-37.4,21.2,.14]].forEach(b=>part(pb,new T.BoxGeometry(b[2],.03,b[3]),0xd9b24a,M4(b[0],.035,b[1])));[-10.6,10.6].forEach(x=>part(pb,new T.BoxGeometry(.14,.03,17.7),0xd9b24a,M4(x,.035,-28.6)));
    vm(pb,new T.MeshBasicMaterial({vertexColors:!0,toneMapped:!1}));
    const pl3=[[7.5,-35],[10.4,-35],[-12.2,-20.5],[12.2,-20.5],[-12.2,-3.4],[12.2,-3.4]],list=[];const lf=new T.ConeGeometry(.1,1.1,5).translate(0,.55,0);
@@ -268,7 +268,7 @@ export function init(C,K){
   // ================= VIP LOUNGE =================
   {const VX=12,VZ0=-54.4,VZ1=-38.5,CZ=(VZ0+VZ1)/2;
    // floor
-   const cF=carpetT("#4a0f2a","#d9b24a","#ff3ea5");plane(24,16,new T.MeshBasicMaterial({map:cF,color:0xc8b0b8}),0,.016,CZ-.05,0,-PI/2,scene,10,6.7);
+   const cF=carpetT("#262b3c","#d9b24a","#ff3ea5");plane(24,16,new T.MeshBasicMaterial({map:cF,color:0xdcdcdc}),0,.016,CZ-.05,0,-PI/2,scene,10,6.7);
    // wallpaper + wainscot
    const vp=rep(tex(256,256,(x,w,h)=>{x.fillStyle="#3a0b1c";x.fillRect(0,0,w,h);x.strokeStyle="rgba(246,211,107,.28)";x.lineWidth=2;for(const [ox,oy] of[[0,0],[128,128]]){x.beginPath();x.moveTo(ox+64,oy+6);x.bezierCurveTo(ox+104,oy+30,ox+104,oy+98,ox+64,oy+122);x.bezierCurveTo(ox+24,oy+98,ox+24,oy+30,ox+64,oy+6);x.stroke();x.fillStyle="rgba(246,211,107,.4)";x.beginPath();x.arc(ox+64,oy+64,8,0,7);x.fill();x.fillStyle="rgba(255,62,165,.22)";x.beginPath();x.ellipse(ox+64,oy+64,5,30,0,0,7);x.fill()}noise(x,w,h,2500,.06)}),1,1);
    dress(-VX,VZ1,-VX,VZ0,8,1,0,vp);dress(VX,VZ1,VX,VZ0,8,-1,0,vp);dress(-VX,VZ0,VX,VZ0,8,0,1,vp);dress(-VX,VZ1-.01,-3.2,VZ1-.01,8,0,-1,vp);dress(3.2,VZ1-.01,VX,VZ1-.01,8,0,-1,vp);
@@ -283,7 +283,7 @@ export function init(C,K){
    for(const z of[-41.5,-51.3]){sconce(-11.94,3.4,z,PI/2,2);sconce(11.94,3.4,z,-PI/2,2)}
    // chandeliers
    {const gl=[],cr=[],bu=[],bl=[],CH=[[0,-46.4,1.5],[0,-41.2,.8],[0,-51.6,.8]];
-    CH.forEach(([cx,cz,s])=>{const y=6.3,h=8-y;part(gl,new T.CylinderGeometry(.02*s,.02*s,h,6),0xc9a24a,M4(cx,y+h/2,cz));part(gl,new T.CylinderGeometry(.16*s,.16*s,.03,16),0xc9a24a,M4(cx,7.98,cz));part(gl,new T.CylinderGeometry(.05*s,.07*s,.55*s,10),0xe0b040,M4(cx,y,cz));part(gl,new T.SphereGeometry(.09*s,12,8),0xf6d36b,M4(cx,y-.32*s,cz));
+    CH.forEach(([cx,cz,s])=>{/* modern ring pendant (replaces the old chandelier) */{const y=6.7;part(gl,new T.CylinderGeometry(.012,.012,8-y,6),0x8a8f98,M4(cx,y+(8-y)/2,cz));part(gl,new T.TorusGeometry(.95*s,.045*s,12,96),0xd9b24a,M4(cx,y,cz,PI/2));part(bl,new T.CylinderGeometry(.9*s,.9*s,.03,64),0x23262c,M4(cx,y+.03,cz));part(bu,new T.TorusGeometry(.86*s,.022*s,8,96),0xfff3d6,M4(cx,y-.02,cz,PI/2));part(cr,new T.CylinderGeometry(.7*s,.7*s,.01,48),0xdff3ff,M4(cx,y-.005,cz));const sp=glowSp();sp.scale.setScalar(4.5*s);sp.position.set(cx,y,cz);scene.add(sp);return}const y=6.3,h=8-y;part(gl,new T.CylinderGeometry(.02*s,.02*s,h,6),0xc9a24a,M4(cx,y+h/2,cz));part(gl,new T.CylinderGeometry(.16*s,.16*s,.03,16),0xc9a24a,M4(cx,7.98,cz));part(gl,new T.CylinderGeometry(.05*s,.07*s,.55*s,10),0xe0b040,M4(cx,y,cz));part(gl,new T.SphereGeometry(.09*s,12,8),0xf6d36b,M4(cx,y-.32*s,cz));
       for(const [R0,yy] of[[.95*s,y+.1*s],[.55*s,y+.34*s]]){const tg=new T.TorusGeometry(R0,.03*s,8,40);part(gl,tg,0xe0b040,M4(cx,yy,cz,PI/2));const N=R0>.7*s?16:10;for(let i=0;i<N;i++){const a=i/N*PI*2,px=cx+Math.cos(a)*R0,pz=cz+Math.sin(a)*R0;part(gl,new T.CylinderGeometry(.04*s,.028*s,.06*s,8),0xe0b040,M4(px,yy+.03*s,pz));part(bl,new T.CylinderGeometry(.016*s,.016*s,.12*s,6),0xfff3d6,M4(px,yy+.12*s,pz));part(bu,new T.SphereGeometry(.026*s,8,6),0xffe2b0,M4(px,yy+.2*s,pz));part(cr,new T.CylinderGeometry(.03*s,0,.14*s,4),0xdff3ff,M4(px,yy-.09*s,pz));part(cr,new T.CylinderGeometry(.02*s,0,.1*s,4),0xdff3ff,M4(px+Math.cos(a)*.0,yy-.2*s,pz))}}
       for(let i=0;i<8;i++){const a=i/8*PI*2;part(gl,new T.BoxGeometry(.9*s,.025*s,.025*s),0xe0b040,M4(cx+Math.cos(a)*.45*s,y+.1*s,cz+Math.sin(a)*.45*s,0,-a,0))}
       const sp=glowSp();sp.scale.setScalar(6*s);sp.position.set(cx,y+.2*s,cz);scene.add(sp)});
@@ -315,7 +315,7 @@ export function init(C,K){
    box(2.6,.1,.3,gold,0,7.0,-54.1);{const s=glowSp();s.scale.set(7,3,1);s.position.set(0,6.7,-53.9);scene.add(s)}
    // --- tournament placard (left wall) ---
    const TB=tex(640,560,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#120a1d");g.addColorStop(1,"#0a0610");x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle="#c9a24a";x.lineWidth=8;x.strokeRect(10,10,w-20,h-20);x.lineWidth=2;x.strokeRect(24,24,w-48,h-48);
-     txt(x,"VIP",w/2,96,76,"#f6d36b","#14081f","Bowlby One");txt(x,"TOURNAMENT",w/2,172,56,"#fff7e6","#14081f","Bowlby One");
+     txt(x,"THE VIP",w/2,96,76,"#f6d36b","#14081f","Bowlby One");txt(x,"WING",w/2,172,56,"#fff7e6","#14081f","Bowlby One");
      ["weekly · skill games only","points only. no real money.","climb the board. that is it."].forEach((s,i)=>tx(x,s,w/2,254+i*54,27,"#e6dff0","center",400));
      x.fillStyle="#ff3ea5";rr(x,110,430,w-220,64,14);x.fill();tx(x,"HOLDERS CONTEST · SEE THE BOARD",w/2,463,26,"#14081f")});
    {const wl=box(.12,3.8,4.3,wood,-11.93,3.4,-46.4);box(.06,3.6,4.1,gold,-11.9,3.4,-46.4);plane(3.9,3.4,new T.MeshBasicMaterial({map:TB,toneMapped:!1}),-11.86,3.4,-46.4,PI/2)}

@@ -6,6 +6,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { play } from "./games.js";
 import { nameOk, CHARS, TINTS } from "./names.js";
+import { filterChat, CHAT_HISTORY, CHAT_RATE_MS, CHAT_BURST } from "./chat.js";
 
 const num = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : d; };
 const cfg = env => ({
@@ -533,6 +534,8 @@ const pub = a => [a.id, a.name, a.ch, a.tn, r2(a.x), r2(a.z), r2(a.yaw), a.an];
 export class Shard extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.C = cfg(env); this.lastHk = 0;
+    this.chat = [];   // last CHAT_HISTORY room messages in memory only
+    this.reports = [];
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));   // keep-alive without waking the DO
   }
   live() { return this.ctx.getWebSockets().map(w => [w, w.deserializeAttachment()]).filter(([, a]) => a && !a.gone); }
@@ -552,7 +555,7 @@ export class Shard extends DurableObject {
       w: tk.w || 0, wn: tk.wn || "", day: tk.day || today(), dc: tk.dc || {}, log: [], lb: 0 };
     server.serializeAttachment(a);
     await this.flush();   // tell the hub the new head-count + live players (1 small request per join)
-    this.send(server, { t: "hi", id, n: tk.n, cap: C.CAP, bal: tk.bal, contest: (await this.ctx.storage.get("contest")) || null, lb: (await this.ctx.storage.get("lb")) || null, players: others.filter(([, o]) => o.j).map(([, o]) => pub(o)) });
+    this.send(server, { t: "hi", id, n: tk.n, cap: C.CAP, bal: tk.bal, contest: (await this.ctx.storage.get("contest")) || null, lb: (await this.ctx.storage.get("lb")) || null, players: others.filter(([, o]) => o.j).map(([, o]) => pub(o)), chat: this.chat.slice(-CHAT_HISTORY) });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -571,8 +574,36 @@ export class Shard extends DurableObject {
     if (Array.isArray(m) && m[0] === "m") this.move(ws, a, m, now);
     else if (m && m.t === "p") await this.profile(ws, a, m);
     else if (m && m.t === "g") this.game(ws, a, m, now);
+    else if (m && m.t === "c") this.chatMsg(ws, a, m, now);
+    else if (m && m.t === "report") this.reportMsg(ws, a, m, now);
     ws.serializeAttachment(a);
     await this.housekeep(now);
+  }
+
+  chatMsg(ws, a, m, now) {
+    if (!a.j) return;
+    // separate chat bucket: 1 msg / 2s sustained, burst CHAT_BURST
+    let [tok, t] = a.crl || [CHAT_BURST, now];
+    tok = Math.min(CHAT_BURST, tok + (now - t) / CHAT_RATE_MS);
+    if (tok < 1) { a.crl = [tok, now]; this.send(ws, { t: "cerr", err: "slow" }); return; }
+    a.crl = [tok - 1, now];
+    const r = filterChat(m.txt);
+    if (r.err) { this.send(ws, { t: "cerr", err: r.err }); return; }
+    const msg = { id: a.id, name: a.name || ("player" + a.id), txt: r.text, at: now };
+    this.chat.push(msg);
+    if (this.chat.length > CHAT_HISTORY) this.chat = this.chat.slice(-CHAT_HISTORY);
+    this.bcast({ t: "c", m: msg });
+  }
+
+  reportMsg(ws, a, m, now) {
+    if (!a.j) return;
+    const target = Number.isInteger(m.id) ? m.id : 0;
+    const why = typeof m.why === "string" ? m.why.slice(0, 120) : "";
+    const row = { by: a.id, byName: a.name, target, why, at: now };
+    this.reports.push(row);
+    if (this.reports.length > 100) this.reports = this.reports.slice(-100);
+    console.log("chat-report", JSON.stringify(row));
+    this.send(ws, { t: "reported" });
   }
 
   move(ws, a, m, now) {

@@ -1,4 +1,4 @@
-$41 casino lobby, asset credits
+the 41 compound ($41 lobby), asset credits
 
 Blackjack table: "Blackjack Table" by Polyfork, https://polyfork.dev/asset/blackjack-table-6794fe
   License: free for commercial use with no attribution required (Polyfork license); mesh files also CC BY 4.0. Credited anyway. The model's own "pays 3 to 2" lettering was recolored out and redrawn upright in code.

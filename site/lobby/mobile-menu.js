@@ -18,34 +18,41 @@
   .start-card .unrow { margin-top: 8px; }
 }
 
-/* ---------- mobile ---------- */
-#mMenuBtn, #mSheet, #mSheetBg { display: none; }
+/* ---------- menu button + panel (all sizes) ---------- */
+#mMenuBtn { display: flex; align-items: center; justify-content: center; gap: 6px; position: fixed; right: 12px; top: calc(10px + env(safe-area-inset-top)); height: 46px; min-width: 46px; padding: 0 14px; z-index: 32;
+  font: 700 13px/1 'Space Mono', monospace; color: #14081f; background: #fff7e6; border: 2px solid #14081f; border-radius: 14px; box-shadow: 3px 3px 0 #ff3ea5; cursor: pointer; }
+#mMenuBtn .ic { font: 20px/1 'Space Grotesk', sans-serif; }
+#mMenuBtn[aria-expanded="true"] { background: #b6ff00; }
+body:has(#start:not([hidden])) #mMenuBtn, body.ingame #mMenuBtn { display: none; }
+#mSheetBg { display: none; position: fixed; inset: 0; z-index: 44; background: transparent; }
+#mSheetBg.on { display: block; }
+#mSheet { display: none; position: fixed; z-index: 45; flex-direction: column; gap: 12px; background: #14081f; color: #fff7e6; border: 2px solid #b6ff00; box-shadow: 0 10px 28px rgba(0,0,0,.55); overflow: auto; }
+#mSheet.on { display: flex; }
+body:has(#start:not([hidden])) #mSheet, body:has(#start:not([hidden])) #mSheetBg, body.ingame #mSheet, body.ingame #mSheetBg { display: none; }
+#mSheet .mHead { display: none; justify-content: flex-end; }
+#mSheet .mClose { font: 700 20px/1 'Space Mono', monospace; width: 40px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,247,230,.35); background: #2a1640; color: #fff7e6; cursor: pointer; }
+#mSheet .back { position: static; margin: 0; align-self: stretch; text-align: center; font-size: 13px; }
+#mSheet .back:after { content: none; }
+#mSheet .tp { position: static; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#mSheet .tp button { font-size: 13px; padding: 11px 8px; min-height: 44px; }
+#mSheet .hudbtns { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+#mSheet .hudbtns button { font-size: 13px; padding: 11px 8px; min-height: 44px; text-align: center; }
+#mSheet .hudbtns #resetBtn { grid-column: 1 / -1; }
+#mSheet .hudbtns .snd { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#mSheet .hudbtns .snd button { height: 44px; }
+/* desktop / tablet: dropdown panel under the button; the back link stays in the top bar */
+html:not(.mm-mob) .hud-top { padding-right: 124px; }
+html:not(.mm-mob) #mSheet { top: calc(64px + env(safe-area-inset-top)); right: 12px; width: 272px; padding: 12px; border-radius: 16px; max-height: calc(100dvh - 90px - env(safe-area-inset-top)); }
+/* footer / hint never collide with the chat button */
+@media (min-width: 641px) { .hint { max-width: calc(100vw - 390px); } }
+body.touch .disclaimer { left: 50%; right: auto; transform: translate(-50%); bottom: calc(8px + env(safe-area-inset-bottom)); white-space: nowrap; }
 @media ${MQ} {
-  /* one compact menu button, top right of the top bar */
-  #mMenuBtn { display: grid; place-items: center; position: fixed; right: 12px; top: calc(10px + env(safe-area-inset-top)); width: 46px; height: 46px; z-index: 32;
-    font: 22px/1 'Space Grotesk', sans-serif; color: #14081f; background: #fff7e6; border: 2px solid #14081f; border-radius: 14px; box-shadow: 3px 3px 0 #ff3ea5; cursor: pointer; padding: 0; }
-  #mMenuBtn[aria-expanded="true"] { background: #b6ff00; }
-  body:has(#start:not([hidden])) #mMenuBtn, body.ingame #mMenuBtn { display: none; }
-
-  /* bottom sheet holding the moved controls */
-  #mSheetBg { position: fixed; inset: 0; z-index: 44; background: rgba(10,4,16,.55); }
-  #mSheetBg.on { display: block; }
-  #mSheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; flex-direction: column; gap: 12px;
-    padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); background: #14081f; color: #fff7e6; border-top: 3px solid #b6ff00; border-radius: 22px 22px 0 0;
-    box-shadow: 0 -6px 24px rgba(0,0,0,.5); max-height: 80dvh; overflow: auto; }
-  #mSheet.on { display: flex; }
-  #mSheet .mHead { display: flex; justify-content: flex-end; }
-  #mSheet .mClose { font: 700 20px/1 'Space Mono', monospace; width: 40px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,247,230,.35); background: #2a1640; color: #fff7e6; cursor: pointer; }
-
-  #mSheet .back { position: static; margin: 0; align-self: stretch; text-align: center; font-size: 13px; }
-  #mSheet .back:after { content: none; }
-  #mSheet .tp { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  #mSheet .tp button { font-size: 13px; padding: 11px 8px; min-height: 44px; }
-  #mSheet .hudbtns { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
-  #mSheet .hudbtns button { font-size: 13px; padding: 11px 8px; min-height: 44px; text-align: center; }
-  #mSheet .hudbtns #resetBtn { grid-column: 1 / -1; }
-  #mSheet .hudbtns .snd { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  #mSheet .hudbtns .snd button { height: 44px; }
+  #mMenuBtn .lb { display: none; }
+  #mMenuBtn { padding: 0; width: 46px; }
+  /* bottom sheet on phones */
+  #mSheetBg { background: rgba(10,4,16,.55); }
+  #mSheet { left: 0; right: 0; bottom: 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); border: 0; border-top: 3px solid #b6ff00; border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.5); max-height: 80dvh; }
+  #mSheet .mHead { display: flex; }
 
   /* holders contest card -> small pill; tap expands it in place */
   #mpContest { top: calc(186px + env(safe-area-inset-top)) !important; }
@@ -60,9 +67,6 @@
   body:has(#panelWrap:not([hidden])) #mpBadge, body:has(#panelWrap:not([hidden])) #mpContest,
   body:has(#mpRules) #mpBadge, body:has(#mpRules) #mpContest { display: none !important; }
 
-  /* closed sheet: the moved controls live inside it, so they are hidden with it */
-  body:has(#start:not([hidden])) #mSheet, body:has(#start:not([hidden])) #mSheetBg, body.ingame #mSheet, body.ingame #mSheetBg { display: none; }
-
   /* top-left stack: $41 lobby badge, then lobby/online pill, then holders contest pill (left-aligned, small gaps) */
   #mpBadge { top: calc(74px + env(safe-area-inset-top)) !important; left: 12px; }
   #mpContest { top: calc(106px + env(safe-area-inset-top)) !important; left: 12px; }
@@ -76,6 +80,11 @@
   /* hide with the left pills while any panel is open */
   body:has(#panelWrap:not([hidden])) #mpWalletHud { display: none !important; }
 
+  /* v39: the stick is easier to grab (invisible 26px halo) and long-press / callout never fights the controls */
+  .joy::after { content: ""; position: absolute; inset: -26px; border-radius: 50%; }
+  .touch #scene, .touch .joy, .touch .knob, .touch .act { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .touch .knob { will-change: transform; pointer-events: none; }
+
   /* toasts: lower middle of the 3D view, clear of the top controls and of the joystick / play buttons */
   .toast { top: auto; bottom: calc(236px + env(safe-area-inset-bottom)); max-width: 80vw; }
 }
@@ -83,7 +92,7 @@
   const st = document.createElement("style"); st.id = "mMenuCss"; st.textContent = css; document.head.appendChild(st);
 
   const btn = document.createElement("button");
-  btn.id = "mMenuBtn"; btn.type = "button"; btn.textContent = "☰";
+  btn.id = "mMenuBtn"; btn.type = "button"; btn.innerHTML = '<span class="ic">☰</span><span class="lb">menu</span>';
   btn.setAttribute("aria-label", "menu"); btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "mSheet");
   const bg = document.createElement("div"); bg.id = "mSheetBg";
   const sheet = document.createElement("div"); sheet.id = "mSheet";
@@ -102,10 +111,10 @@
 
   let open = false;
   function setOpen(v) {
-    open = v && mq.matches;
+    open = !!v;
     sheet.classList.toggle("on", open); bg.classList.toggle("on", open);
     btn.setAttribute("aria-expanded", String(open));
-    btn.textContent = open ? "×" : "☰";
+    btn.querySelector(".ic").textContent = open ? "×" : "☰";
   }
   btn.onclick = () => setOpen(!open);
   close.onclick = () => setOpen(false);
@@ -118,13 +127,15 @@
   });
 
   function layout() {
-    if (mq.matches) {
-      for (const m of moved) if (m.el.parentNode !== sheet) sheet.appendChild(m.el);
-    } else {
-      setOpen(false);
-      for (const m of moved) if (m.el.parentNode !== m.mark.parentNode || m.el.previousSibling !== m.mark) m.mark.parentNode.insertBefore(m.el, m.mark.nextSibling);
+    document.documentElement.classList.toggle("mm-mob", mq.matches);
+    setOpen(false);
+    for (const m of moved) {
+      const inSheet = m.el.matches(".back") ? mq.matches : true;
+      if (inSheet) { if (m.el.parentNode !== sheet) sheet.appendChild(m.el); }
+      else if (m.el.parentNode !== m.mark.parentNode || m.el.previousSibling !== m.mark) m.mark.parentNode.insertBefore(m.el, m.mark.nextSibling);
     }
   }
+  new MutationObserver(() => { if (document.body.classList.contains("ingame") && open) setOpen(false); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   mq.addEventListener ? mq.addEventListener("change", layout) : mq.addListener(layout);
   layout();
 
@@ -140,6 +151,10 @@
   mq.addEventListener ? mq.addEventListener("change", roCaption) : mq.addListener(roCaption);
   new MutationObserver(roCaption).observe(document.body, { childList: true });
   roCaption();
+
+  // v39: iOS ignores user-scalable=no, so stop pinch / gesture zoom from fighting the stick and the look-drag
+  ["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  document.addEventListener("dblclick", e => { if (e.target && e.target.id === "scene") e.preventDefault(); }, { passive: false });
 
   // contest pill: first tap on mobile expands the card, the next tap opens the rules (existing handler)
   function hookContest(c) {
