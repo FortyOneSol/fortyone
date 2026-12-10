@@ -515,6 +515,31 @@ a.soontabs-lobby{display:none;text-decoration:none}
 .pb-name{font-family:var(--disp);font-weight:400;font-size:1.35rem;line-height:1.1}
 .pb-note{font-family:var(--mono);font-size:.82rem;line-height:1.4}
 @media(max-width:420px){.pb-card{gap:12px;padding:14px}.pb-logo{width:60px;height:60px;border-radius:14px}.pb-logo img{width:44px;height:44px}.pb-name{font-size:1.2rem}.pb-note{font-size:.78rem}}
+/* ---------- hero redesign: compound navy + gold ---------- */
+.hero{background:#0b1220;background-image:
+  radial-gradient(ellipse at 50% 30%,rgba(214,178,94,.16),rgba(11,18,32,0) 60%),
+  linear-gradient(115deg,rgba(255,255,255,.045) 0 1px,transparent 1px 18%),
+  linear-gradient(200deg,transparent 0 40%,rgba(226,214,190,.05) 40.4% 41%,transparent 41.4%),
+  linear-gradient(160deg,#0a0f1c,#101a30 55%,#0b1220);
+  background-size:auto,140px 140px,auto,auto;border-bottom:1px solid rgba(201,162,74,.55);padding:40px 0 46px}
+.hero:before{display:none}
+.hero .eyebrow{font-family:var(--mono);font-weight:400;font-size:.78rem;text-transform:lowercase;letter-spacing:.28em;background:none;color:#d8c48a;padding:0;border-radius:0;transform:none}
+.hero .big41{margin:6px 0 0;padding:0;line-height:1}
+.hero .coin{position:static;display:inline-block;width:auto;aspect-ratio:auto;border:0;outline:0;box-shadow:none;background:none;padding:0 .04em;transform:none;animation:none;border-radius:0;cursor:pointer}
+.hero .coin:hover{transform:none}
+.hero .g41{display:block;font-family:var(--disp);font-weight:400;font-size:clamp(8.5rem,34vw,19rem);line-height:.95;letter-spacing:-.01em;
+  background:linear-gradient(180deg,#fff1b8 0%,#f2cf6b 22%,#d9a93a 46%,#b8862a 62%,#f0cd6a 80%,#a8781f 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 0 #6e4f12) drop-shadow(0 10px 22px rgba(0,0,0,.55))}
+.hero .tagline{font-family:var(--body);font-weight:500;font-size:clamp(1.05rem,3.2vw,1.45rem);line-height:1.35;margin:14px 0 0;max-width:none;background:none;border:0;box-shadow:none;padding:0;transform:none;color:#f3ead6;letter-spacing:.01em}
+.hero .cta{margin-top:22px}
+.hero .btn.gold{font-family:var(--body);font-weight:700;font-size:clamp(1.05rem,3vw,1.3rem);letter-spacing:.04em;padding:14px 30px;min-height:54px;border:1px solid #f0d58a;border-radius:999px;background:linear-gradient(180deg,#f6dc8a,#d4a63c 55%,#b9882a);color:#14100a;box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.gold:hover{filter:brightness(1.06)}
+.hero .strip{display:flex;gap:12px;justify-content:center;margin-top:30px;width:100%}
+.hero .strip-i{position:relative;display:block;width:min(300px,46%);aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid rgba(201,162,74,.6);text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.hero .strip-i img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .strip-i span{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 7px;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;color:#f6e7b8;background:linear-gradient(transparent,rgba(6,10,20,.85));text-align:left}
+@media(max-width:620px){.hero{padding:28px 0 34px}.hero .big41{padding-bottom:0;margin-top:8px}.hero .coin{width:auto;position:static}.hero .strip{margin-top:22px;gap:8px}}
 </style>
 </head>
 <body>
@@ -529,6 +554,7 @@ a.soontabs-lobby{display:none;text-decoration:none}
       <a class="l" href="#swap">swap</a>
       <a class="l" href="#roadmap">roadmap</a>
       <a class="btn sm white" id="x-nav" href="https://x.com/FortyOneSol" target="_blank" rel="noopener">X</a>
+      <a class="btn sm white" id="gh-nav" href="https://github.com/FortyOneSol/fortyone" target="_blank" rel="noopener" aria-label="GitHub: FortyOneSol/fortyone" title="GitHub" style="padding-left:11px;padding-right:11px"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
     </nav>
   </div>
 </header>
@@ -536,22 +562,18 @@ a.soontabs-lobby{display:none;text-decoration:none}
 <main id="top">
 <div class="hero">
   <div class="wrap">
-    <span class="eyebrow">Solana · memecoin · zero lore</span>
+    <span class="eyebrow">solana · memecoin · zero lore</span>
     <h1 class="big41" aria-label="41">
-      <span class="n" aria-hidden="true"><em>4</em><b>1</b></span>
-      <span class="sticker s1" aria-hidden="true">NOT A PERSONALITY*</span>
-      <span class="sticker s3" aria-hidden="true">😎</span>
-      <span class="sticker s2" aria-hidden="true">*it is though</span>
-      <button class="coin" id="coin" type="button" aria-label="FortyOne coin. Tap it for confetti.">
-        <img src="logo.webp" alt="FortyOne coin: a neon coin with a lime 4, a purple 1 and a sunglasses face" width="250" height="250">
-      </button>
+      <button class="coin" id="coin" type="button" aria-label="41. tap for a little gold."><span class="g41" aria-hidden="true">41</span></button>
     </h1>
-    <p class="tagline">Why 41? <mark>Nobody knows.</mark> That's the point…</p>
+    <p class="tagline">why 41? nobody knows. that's the point.</p>
     <div class="cta">
-      <a class="btn pink big" href="/lobby/">enter the 41 world →</a>
-      <a class="btn white" id="x-hero" href="https://x.com/FortyOneSol" target="_blank" rel="noopener">follow @FortyOneSol</a>
+      <a class="btn gold big" href="/lobby/">enter the 41 compound →</a>
     </div>
-    <p class="sub">a 3d compound with an arcade and a trading room. walk around, play for points.</p>
+    <div class="strip" aria-label="inside the compound">
+      <a class="strip-i" href="/lobby/"><img src="world-casino.webp" alt="the 41 compound exterior" width="1200" height="622" loading="lazy"><span>the compound</span></a>
+      <a class="strip-i" href="/lobby/"><img src="world-trading.webp" alt="the 41 trading room" width="1200" height="646" loading="lazy"><span>the trading room</span></a>
+    </div>
   </div>
 </div>
 
