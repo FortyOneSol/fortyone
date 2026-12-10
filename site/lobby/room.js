@@ -235,6 +235,7 @@ export async function init(C){
     selTab(t0);hud.querySelector("#gLeave").onclick=leaveGame;hud.querySelectorAll(".tvtabs button").forEach(b=>b.onclick=()=>{hud.querySelectorAll(".tvtabs button").forEach(x=>x.classList.toggle("sel",x===b));selTab(+b.dataset.i)});
     const jupOrder=["BTC","SOL","ETH","GOLD"];
     const jr=hud.querySelector("#jupRow");
+    if(!document.getElementById("juprowCss")){const st=document.createElement("style");st.id="juprowCss";st.textContent=".juprow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;align-items:center}.juprow .jl{font:600 12px/1.3 'Space Mono',monospace;color:#14081f;width:100%}.juprow a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 14px;border:2px solid #14081f;border-radius:999px;background:#14081f;color:#b6ff00;font:700 13px/1 'Space Mono',monospace;text-decoration:none;white-space:nowrap}.juprow a:active{transform:translateY(1px)}.juprow .note{font:400 11px/1.4 'Space Mono',monospace;color:#14081f;opacity:.8;width:100%;margin-top:2px}";document.head.appendChild(st)}
     jr.innerHTML='<span class="jl">trade perps on jupiter (opens jup.ag in a new tab)</span>'+jupOrder.map(k=>'<a href="'+jupUrl(JUP_MARKETS[k])+'" target="_blank" rel="noopener noreferrer">'+(k==="GOLD"?"perps home":k+" perps")+'</a>').join("")+'<div class="note">perps are high risk: leverage can liquidate you fast. not financial advice. swaps live at the 41 ATMs.</div>';
   }
   leaveHooks.desk=()=>{closeJupSwap();if(cur){pl.x=cur.cx-1.0;pl.z=cur.z;pl.yaw=-Math.PI/2;pl.pitch=.05}};
